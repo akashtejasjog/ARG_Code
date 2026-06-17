@@ -1,0 +1,796 @@
+Correlation:
+  choices:
+  - answers:
+    - begin-governance
+    effects:
+      unlock:
+      - Choice-of-Governance
+      message: Access granted. Proceed to governance selection.
+Choice-of-Governance:
+  choices:
+  - answers:
+    - align-cognoscenti
+    effects:
+      tokens:
+        Ship_Cognoscenti: true
+      unlock:
+      - Cognoscenti
+      message: You align with the Cognoscenti. Their ship awaits.
+  - answers:
+    - request-starheg
+    effects:
+      unlock:
+      - Starheg-Permission
+      message: You seek Starheg permission. The process begins.
+Cognoscenti:
+  choices:
+  - answers:
+    - board-cognoscenti-ship
+    effects:
+      unlock:
+      - Cognoscenti-Ship-Control
+      message: Access granted. Ship control systems online.
+  - answers:
+    - abandon-seek-starheg
+    effects:
+      unlock:
+      - Starheg-Permission
+      message: You abandon the Cognoscenti and seek Starheg instead.
+Cognoscenti-Ship-Control:
+  choices:
+  - answers:
+    - initialize-navigation
+    effects:
+      unlock:
+      - Cognoscenti-Navigation
+      message: Navigation systems initialized.
+Cognoscenti-Navigation:
+  choices:
+  - answers:
+    - set-course-moon
+    effects:
+      unlock:
+      - Moon-Safe
+      message: Course set. Lunar approach successful.
+Starheg-Permission:
+  choices:
+  - answers:
+    - demonstrate-worth
+    effects:
+      tokens:
+        Ship_Armoured: true
+      unlock:
+      - Armoured-Ship
+      message: Demonstration successful. Armoured ship access granted.
+  - answers:
+    - '*'
+    effects:
+      tokens:
+        Ship_Old: true
+      unlock:
+      - Old-Ship
+      message: Access to premium vessels denied. Old ship assigned.
+Armoured-Ship:
+  choices:
+  - answers:
+    - launch-armoured
+    effects:
+      unlock:
+      - Armoured1
+      message: Armoured ship launching.
+Armoured1:
+  choices:
+  - answers:
+    - execute-maneuver
+    effects:
+      unlock:
+      - Landing-Choice
+      message: Maneuver successful. Approaching landing zone.
+  - answers:
+    - '*'
+    effects:
+      unlock:
+      - Armoured2
+      message: Maneuver failed. Emergency protocols engaged.
+Armoured2:
+  choices:
+  - answers:
+    - recover-systems
+    effects:
+      unlock:
+      - Landing-Choice
+      message: Systems recovered. Proceeding to landing.
+Landing-Choice:
+  choices:
+  - answers:
+    - abort-return-home
+    effects:
+      unlock:
+      - Back-Home-Medless
+      message: Mission aborted. Returning to base.
+  - answers:
+    - commit-to-landing
+    effects:
+      unlock:
+      - Moon-Crash
+      message: Committed to landing. Brace for impact.
+Old-Ship:
+  choices:
+  - answers:
+    - search-for-blueprints
+    effects:
+      unlock:
+      - Blueprints
+      message: Searching ship archives...
+  - answers:
+    - skip-blueprints-launch
+    effects:
+      unlock:
+      - Fissure-Navigation
+      message: Launching without upgrades. Risk accepted.
+Blueprints:
+  choices:
+  - answers:
+    - study-blueprints
+    effects:
+      tokens:
+        Blueprints: true
+      unlock:
+      - Fissure-Navigation
+      message: Blueprints acquired. Ship systems upgraded.
+Fissure-Navigation:
+  choices:
+  - answers:
+    - navigate-successfully
+    effects:
+      unlock:
+      - Moon-Safe
+      message: Fissure navigated successfully.
+  - answers:
+    - navigation-failed
+    conditions:
+      token: Blueprints
+    effects:
+      unlock:
+      - Moon-Safe
+      message: Navigation failed, but blueprints save you. Emergency landing successful.
+  - answers:
+    - '*'
+    effects:
+      unlock:
+      - Moon-Crash
+      message: Navigation failed. Crashing!
+Moon-Safe:
+  choices:
+  - answers:
+    - explore-lunar-surface
+    effects:
+      unlock:
+      - Puzzle-Hub
+      message: You land safely. Two puzzle chambers detected.
+Puzzle-Hub:
+  choices:
+  - answers:
+    - access-puzzle-chambers
+    effects:
+      unlock:
+      - Puzzle1
+      - Puzzle2
+      - Check1P
+      message: Puzzle chambers unlocked. Solve both to proceed.
+Puzzle1:
+  choices:
+  - answers:
+    - solve-puzzle-alpha
+    effects:
+      tokens:
+        Puzzle1: true
+      message: Puzzle Alpha solved.
+Puzzle2:
+  choices:
+  - answers:
+    - solve-puzzle-beta
+    effects:
+      tokens:
+        Puzzle2: true
+      message: Puzzle Beta solved.
+Check1P:
+  choices:
+  - answers:
+    - verify-puzzle-completion
+    conditions:
+      all_tokens:
+      - Puzzle1
+      - Puzzle2
+    effects:
+      unlock:
+      - Medicine
+      message: Both puzzles solved! Medicine chamber accessible.
+  - answers:
+    - verify-puzzle-completion
+    effects:
+      unlock:
+      - Back-Home-Medless
+      message: Puzzles incomplete. Returning home without medicine.
+  - answers:
+    - '*'
+    effects:
+      message: Type "verify-puzzle-completion" to check your puzzle status.
+Medicine:
+  choices:
+  - answers:
+    - retrieve-medicine
+    effects:
+      tokens:
+        Medicine: true
+      unlock:
+      - Medicine-Return-Hub
+Medicine-Return-Hub:
+  auto:
+  - conditions:
+      token: Ship_Cognoscenti
+      not_token: Return_Processed
+    effects:
+      tokens:
+        Return_Processed: true
+      unlock:
+      - Back-Home-Cogs
+  - conditions:
+      token: Ship_Armoured
+      not_token: Return_Processed
+    effects:
+      tokens:
+        Return_Processed: true
+      unlock:
+      - Back-Home-Armour
+  - conditions:
+      token: Ship_Old
+      not_token: Return_Processed
+    effects:
+      tokens:
+        Return_Processed: true
+      unlock:
+      - Back-Home-Old
+Moon-Crash:
+  choices:
+  - answers:
+    - assess-damage
+    effects:
+      unlock:
+      - Attempt-Fix
+      message: Crashed. Assessing damage...
+Attempt-Fix:
+  choices:
+  - answers:
+    - repair-successful
+    effects:
+      unlock:
+      - Moon-Safe
+      message: Repairs successful. Secondary landing attempt.
+  - answers:
+    - '*'
+    effects:
+      unlock:
+      - Call-Cogs
+      message: Repairs failed. Calling for extraction.
+Call-Cogs:
+  choices:
+  - answers:
+    - await-rescue
+    effects:
+      unlock:
+      - Cogs-Elite
+      message: Cognoscenti rescue team dispatched.
+Back-Home-Medless:
+  auto:
+  - conditions:
+      token: Ship_Cognoscenti
+      not_token: BackHome_Processed
+    effects:
+      tokens:
+        BackHome_Processed: true
+      unlock:
+      - Back-Home-Cogs
+  - conditions:
+      token: Ship_Armoured
+      not_token: BackHome_Processed
+    effects:
+      tokens:
+        BackHome_Processed: true
+      unlock:
+      - Back-Home-Armour
+  - conditions:
+      token: Ship_Old
+      not_token: BackHome_Processed
+    effects:
+      tokens:
+        BackHome_Processed: true
+      unlock:
+      - Back-Home-Old
+Back-Home-Cogs:
+  choices:
+  - answers:
+    - report-to-cognoscenti-elite
+    effects:
+      unlock:
+      - Cogs-Elite
+      message: Cognoscenti debrief complete.
+Back-Home-Armour:
+  choices:
+  - answers:
+    - report-to-starheg-command
+    effects:
+      unlock:
+      - Cogs-Elite
+      message: Starheg debrief complete.
+Back-Home-Old:
+  choices:
+  - answers:
+    - report-mission-status
+    effects:
+      unlock:
+      - Cogs-Elite
+      message: Mission report filed.
+Cogs-Elite:
+  choices:
+  - answers:
+    - approach-with-grace
+    effects:
+      tokens:
+        Grace: true
+      unlock:
+      - Somnus
+      message: Your diplomatic approach earns Grace. Somnus access granted.
+  - answers:
+    - approach-with-force
+    effects:
+      unlock:
+      - Somnus
+      message: Direct approach noted. Somnus access granted.
+Somnus:
+  choices:
+  - answers:
+    - investigate-rhosirians
+    effects:
+      unlock:
+      - RhOsIrians
+      message: RhOsIrians investigation authorized.
+  - answers:
+    - proceed-to-otobenege
+    effects:
+      unlock:
+      - Otobenege
+      message: Direct transfer to Otobenege approved.
+RhOsIrians:
+  choices:
+  - answers:
+    - complete-rhosirians-investigation
+    effects:
+      unlock:
+      - Otobenege
+      message: Investigation complete. Otobenege awaits.
+Otobenege:
+  auto:
+  - conditions:
+      not_token: Otobenege_Processed
+    effects:
+      tokens:
+        Otobenege_Processed: true
+      unlock:
+      - Site-A
+      - Site-B
+      - Site-C
+      message: Welcome to Otobenege. Three investigation sites available.
+Site-A:
+  choices:
+  - answers:
+    - visit-diner
+    effects:
+      unlock:
+      - Diner
+  - answers:
+    - search-admin-cubicle
+    effects:
+      unlock:
+      - Admin-Block-Cubicle
+  - answers:
+    - search-admin-lounge
+    effects:
+      unlock:
+      - Admin-Block-Lounge
+  - answers:
+    - access-control-block
+    effects:
+      unlock:
+      - Control-Block
+Diner:
+  choices:
+  - answers:
+    - leave-diner
+    effects:
+      message: Nothing of interest here. Yet.
+Admin-Block-Cubicle:
+  choices:
+  - answers:
+    - solve-cubicle-puzzle
+    effects:
+      tokens:
+        SiteA_Cubicle: true
+      message: Cubicle data extracted.
+Admin-Block-Lounge:
+  choices:
+  - answers:
+    - solve-lounge-puzzle
+    effects:
+      tokens:
+        SiteA_Lounge: true
+      message: Lounge data extracted.
+Control-Block:
+  choices:
+  - answers:
+    - compile-site-a-data
+    conditions:
+      all_tokens:
+      - SiteA_Cubicle
+      - SiteA_Lounge
+    effects:
+      tokens:
+        Visited_Site_A: true
+      message: Site A investigation complete.
+  auto:
+  - conditions:
+      visited_min:
+        sites:
+        - Visited_Site_A
+        - Visited_Site_B
+        - Visited_Site_C
+        count: 2
+      not_token: Triangulation_Unlocked
+    effects:
+      tokens:
+        Triangulation_Unlocked: true
+      unlock:
+      - Triangulation
+      message: Two sites completed. Triangulation data compiled.
+Site-B:
+  choices:
+  - answers:
+    - begin-site-b-investigation
+    effects:
+      unlock:
+      - B-Puzzle-Hub
+B-Puzzle-Hub:
+  choices:
+  - answers:
+    - access-b-puzzles
+    effects:
+      unlock:
+      - B_Puzzle1
+      - B_Puzzle2
+B_Puzzle1:
+  choices:
+  - answers:
+    - solve-b-puzzle-one
+    effects:
+      tokens:
+        B_Puzzle1_Solved: true
+      message: B-Puzzle 1 solved.
+B_Puzzle2:
+  choices:
+  - answers:
+    - solve-b-puzzle-two
+    conditions:
+      token: B_Puzzle1_Solved
+    effects:
+      tokens:
+        Visited_Site_B: true
+      message: Site B investigation complete.
+  auto:
+  - conditions:
+      visited_min:
+        sites:
+        - Visited_Site_A
+        - Visited_Site_B
+        - Visited_Site_C
+        count: 2
+      not_token: Triangulation_Unlocked
+    effects:
+      tokens:
+        Triangulation_Unlocked: true
+      unlock:
+      - Triangulation
+      message: Two sites completed. Triangulation data compiled.
+Site-C:
+  choices:
+  - answers:
+    - begin-site-c-investigation
+    effects:
+      unlock:
+      - Find-Trigger
+Find-Trigger:
+  choices:
+  - answers:
+    - activate-trigger
+    effects:
+      tokens:
+        Visited_Site_C: true
+        Genocide: true
+      message: Trigger activated. Site C complete. [Genocide protocol engaged]
+  auto:
+  - conditions:
+      visited_min:
+        sites:
+        - Visited_Site_A
+        - Visited_Site_B
+        - Visited_Site_C
+        count: 2
+      not_token: Triangulation_Unlocked
+    effects:
+      tokens:
+        Triangulation_Unlocked: true
+      unlock:
+      - Triangulation
+      message: Two sites completed. Triangulation data compiled.
+Triangulation:
+  choices:
+  - answers:
+    - proceed-to-site-d
+    effects:
+      unlock:
+      - Site-D
+      message: Site D coordinates locked in.
+Site-D:
+  choices:
+  - answers:
+    - initiate-hadzischan-contact
+    effects:
+      unlock:
+      - Hadzischan-Interaction
+Hadzischan-Interaction:
+  choices:
+  - answers:
+    - negotiate-successfully
+    effects:
+      unlock:
+      - Continue-Choice
+      message: Negotiation successful.
+  - answers:
+    - negotiation-fails
+    effects:
+      unlock:
+      - Capture
+      message: Negotiation failed. You are captured.
+  - answers:
+    - '*'
+    effects:
+      message: 'Invalid action. Choose: negotiate-successfully or negotiation-fails'
+Continue-Choice:
+  choices:
+  - answers:
+    - board-hadzischan-vessel
+    effects:
+      tokens:
+        Favor: true
+      unlock:
+      - Hadzischan-Ship
+      message: Favor earned. Boarding Hadzischan vessel.
+Capture:
+  choices:
+  - answers:
+    - await-transport
+    effects:
+      unlock:
+      - Hadzischan-Ship
+      message: Captured. Being transported.
+Hadzischan-Ship:
+  choices:
+  - answers:
+    - prepare-for-arrival
+    effects:
+      unlock:
+      - Seeker-Attack
+Seeker-Attack:
+  choices:
+  - answers:
+    - use-grace-to-bypass
+    conditions:
+      token: Grace
+    effects:
+      unlock:
+      - Interrogation-Skipped
+      message: Your Grace allows you to bypass interrogation.
+  - answers:
+    - face-interrogation
+    effects:
+      unlock:
+      - Interrogation
+      message: Proceeding to interrogation.
+Interrogation-Skipped:
+  choices:
+  - answers:
+    - proceed-with-immunity
+    effects:
+      unlock:
+      - FreeRoam
+      message: Free to explore the ship.
+Interrogation:
+  choices:
+  - answers:
+    - withstand-interrogation
+    effects:
+      tokens:
+        Grace: true
+      unlock:
+      - FreeRoam
+      message: You earn Grace through your resolve.
+  - answers:
+    - '*'
+    effects:
+      unlock:
+      - Imprisoned
+      message: You break. Imprisoned.
+FreeRoam:
+  choices:
+  - answers:
+    - investigate-ship-systems
+    effects:
+      unlock:
+      - Discover-Conspiracy
+Imprisoned:
+  choices:
+  - answers:
+    - explore-prison-systems
+    effects:
+      unlock:
+      - Discover-Hyperdrive
+Discover-Conspiracy:
+  choices:
+  - answers:
+    - approach-sympathetic-soldiers
+    conditions:
+      token: Grace
+    effects:
+      unlock:
+      - Approach-Soldiers
+      message: Your Grace allows approach to soldiers.
+  - answers:
+    - prepare-solo-action
+    effects:
+      unlock:
+      - Prepare
+      message: Preparing to act alone.
+Approach-Soldiers:
+  choices:
+  - answers:
+    - attempt-to-convince
+    effects:
+      unlock:
+      - Convince-Soldiers
+Convince-Soldiers:
+  choices:
+  - answers:
+    - convince-successfully
+    effects:
+      unlock:
+      - Blackmail-Ending-Open
+      message: Soldiers convinced. Access to leverage acquired.
+  - answers:
+    - '*'
+    effects:
+      unlock:
+      - Prepare
+      message: Soldiers unconvinced. Proceeding alone.
+Prepare:
+  choices:
+  - answers:
+    - use-nonlethal-methods
+    effects:
+      unlock:
+      - Control-Ship-2
+      message: Non-lethal takedown. Ship control acquired.
+  - answers:
+    - use-lethal-force
+    effects:
+      unlock:
+      - Control-Ship-1
+      message: Lethal force employed. Ship control acquired.
+Control-Ship-1:
+  choices:
+  - answers:
+    - access-blackmail-evidence
+    effects:
+      unlock:
+      - Blackmail-Ending-Open
+      message: Evidence acquired. Leverage obtained.
+Control-Ship-2:
+  choices:
+  - answers:
+    - access-evidence-nonlethal
+    effects:
+      unlock:
+      - Blackmail-Ending-Open
+      message: Evidence acquired without casualties.
+Discover-Hyperdrive:
+  choices:
+  - answers:
+    - study-hyperdrive-further
+    effects:
+      unlock:
+      - Explore-Further
+Explore-Further:
+  choices:
+  - answers:
+    - continue-investigation
+    effects:
+      unlock:
+      - Anger-Soldiers
+Anger-Soldiers:
+  choices:
+  - answers:
+    - deal-with-angry-soldiers
+    effects:
+      unlock:
+      - Prepare
+      message: Soldiers alerted. Must act now.
+Blackmail-Ending-Open:
+  choices:
+  - answers:
+    - compile-final-evidence
+    effects:
+      tokens:
+        Blackmail: true
+      unlock:
+      - Choice
+      message: Blackmail evidence compiled. Final choice awaits.
+Choice:
+  choices:
+  - answers:
+    - make-final-decision
+    effects:
+      unlock:
+      - End-3
+      - End-4
+      message: Your choice has been made.
+  auto:
+  - conditions:
+      token: Blackmail
+      not_token: End1_Unlocked
+    effects:
+      tokens:
+        End1_Unlocked: true
+      unlock:
+      - End-1
+      message: Blackmail ending accessible.
+  - conditions:
+      token: Genocide
+      not_token: End2_Unlocked
+    effects:
+      tokens:
+        End2_Unlocked: true
+      unlock:
+      - End-2
+      message: Genocide ending accessible.
+End-1:
+  choices:
+  - answers:
+    - conclude-blackmail-path
+    effects:
+      message: 'END 1: Blackmail. You hold the leverage.'
+End-2:
+  choices:
+  - answers:
+    - conclude-genocide-path
+    effects:
+      message: 'END 2: Genocide. The choice was made.'
+End-3:
+  choices:
+  - answers:
+    - conclude-standard-path-alpha
+    effects:
+      message: 'END 3: Standard conclusion.'
+End-4:
+  choices:
+  - answers:
+    - conclude-standard-path-beta
+    effects:
+      message: 'END 4: Alternative conclusion.'

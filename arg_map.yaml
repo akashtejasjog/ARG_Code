@@ -1,0 +1,243 @@
+nodes:
+
+  correlation:
+    role: state_correlation
+    prompt: ""
+    transitions:
+      governance_choice:
+        to: choice_of_governance
+
+  choice_of_governance:
+    role: state_choice_of_governance
+    prompt: ""
+    transitions:
+      cognoscenti:
+        to: cognoscenti_ship_control
+      starheg:
+        to: starheg_permission
+
+
+  cognoscenti_ship_control:
+    role: state_cognoscenti_ship_control
+    prompt: ""
+    transitions:
+      proceed:
+        to: cognoscenti_navigation
+
+
+  cognoscenti_navigation:
+    role: state_cognoscenti_navigation
+    prompt: ""
+    transitions:
+      reach:
+        to: moon_safe
+
+
+  starheg_permission:
+    role: state_starheg_permission
+    prompt: ""
+    transitions:
+      pass:
+        to: armoured_ship
+      fail:
+        to: old_ship
+
+
+  armoured_ship:
+    role: state_armoured_ship
+    prompt: ""
+    transitions:
+      proceed:
+        to: armoured1
+
+
+  armoured1:
+    role: state_armoured1
+    prompt: ""
+    transitions:
+      pass:
+        to: landing_choice
+      fail:
+        to: armoured2
+
+
+  armoured2:
+    role: state_armoured2
+    prompt: ""
+    transitions:
+      proceed:
+        to: landing_choice
+
+
+  landing_choice:
+    role: state_landing_choice
+    prompt: ""
+    transitions:
+      return:
+        to: arc1_exit
+      land:
+        to: moon_crash
+
+
+  old_ship:
+    role: state_old_ship
+    prompt: ""
+    transitions:
+      blueprints:
+        grants:
+          - flag_blueprints
+        to: fissure_navigation
+      fissure:
+        to: fissure_navigation
+
+
+  fissure_navigation:
+    role: state_fissure_navigation
+    prompt: ""
+    transitions:
+      pass:
+        to: moon_safe
+      fail_with_blueprints:
+        requires:
+          - flag_blueprints
+        to: moon_safe
+      fail_without_blueprints:
+        to: moon_crash
+
+
+  moon_safe:
+    role: state_moon_safe
+    prompt: ""
+    transitions:
+      puzzle1:
+        to: puzzle1
+      puzzle2:
+        to: puzzle2
+
+
+  puzzle1:
+    role: state_puzzle1
+    prompt: ""
+    transitions:
+      complete:
+        to: check1p
+
+
+  puzzle2:
+    role: state_puzzle2
+    prompt: ""
+    transitions:
+      complete:
+        to: check1p
+
+
+  check1p:
+    role: state_check1p
+    prompt: ""
+    transitions:
+      both_complete:
+        requires:
+          - flag_puzzle1
+          - flag_puzzle2
+        to: medicine
+      incomplete:
+        to: back_home
+
+
+  medicine:
+    role: state_medicine
+    prompt: ""
+    grants:
+      - flag_medicine
+    transitions:
+      proceed:
+        to: back_home
+
+
+  moon_crash:
+    role: state_moon_crash
+    prompt: ""
+    transitions:
+      attempt_fix:
+        to: attempt_fix
+
+
+  attempt_fix:
+    role: state_attempt_fix
+    prompt: ""
+    transitions:
+      pass:
+        to: moon_safe
+      fail:
+        to: call_cogs
+
+
+  back_home:
+    role: state_back_home
+    prompt: ""
+    transitions:
+      has_medicine:
+        requires:
+          - flag_medicine
+        to: cogs_elite
+      no_medicine:
+        # !! Dev required hard puzzle
+        to: cogs_elite
+
+
+  call_cogs:
+    role: state_call_cogs
+    prompt: ""
+    transitions:
+      proceed:
+        to: cogs_elite
+
+
+  cogs_elite:
+    role: state_cogs_elite
+    prompt: ""
+    transitions:
+      grace:
+        grants:
+          - flag_grace
+        to: rnd
+      force:
+        to: rnd
+
+
+  rnd:
+    role: state_rnd
+    prompt: ""
+    transitions:
+      site_a:
+        grants:
+          - site_counter_1
+        to: check2
+      site_b:
+        grants:
+          - site_counter_1
+        to: check2
+      site_c:
+        grants:
+          - site_counter_1
+        to: check2
+
+
+  check2:
+    role: state_check2
+    prompt: ""
+    transitions:
+      enough_sites:
+        requires_any:
+          - site_counter_2
+          - site_counter_3
+        to: site_d
+
+
+  site_d:
+    role: state_site_d
+    prompt: "Good Interaction"
+
+
+  # ARC 4
+  # IF (Grace) Seeker Interrogation skipped
